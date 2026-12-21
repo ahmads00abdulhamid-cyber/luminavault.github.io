@@ -522,9 +522,10 @@
                         };
                     });
                 } else if (cat === 'movie') {
-                    const queryStr = q ? `(${q}) AND mediatype:movies` : `collection:feature_films AND mediatype:movies`;
-                    const url = `https://archive.org{encodeURIComponent(queryStr)}&fl[]=identifier,title,creator,description&rows=20&page=1&output=json`;
+                    const queryStr = q ? "(" + q + ") AND mediatype:movies" : "collection:feature_films AND mediatype:movies";
+                    const url = "https://archive.org" + encodeURIComponent(queryStr) + "&fl[]=identifier,title,creator,description&rows=20&page=1&output=json";
                     const res = await fetch(url);
+
                     const data = await res.json();
                     fetchedBatch = ((data.response && data.response.docs) || []).map(m => ({
                         title: (m.title || m.identifier).slice(0, 80),
