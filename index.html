@@ -424,12 +424,15 @@
     <script>
         const ADMIN_SECRET = "Lumina2026";
         const DONATION_LINK = "https://paystack.com";
-        const BANK_NAME = "OPay / PalmPay / Bank";
-        const BANK_ACCOUNT = "0123456789";
+        const BANK_NAME = "OPay";
+        const BANK_ACCOUNT = "9039654557";
         const BANK_HOLDER = "Lumina Vault";
 
-        const SUPABASE_URL = "https://supabase.co";
-        const SUPABASE_KEY = "sb_publishable_FWS_cQK6w_fRk1v0L0liUA_WnIbTLAL";
+       const PROJECT_ID = "zckilptbrveyxgjvwetx";
+       const SUPABASE_URL = "https://" + PROJECT_ID + ".supabase.co";
+       const SUPABASE_KEY = "sb_publishable_FWS_cQK6w_fRk1v0L0liUA_WnIbTLAL";
+
+
 
         function sbHeaders(admin = false) {
             const h = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY };
