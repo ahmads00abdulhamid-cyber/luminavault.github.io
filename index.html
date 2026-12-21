@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina Vault | Digital Library for Books, Movies & Games</title>
+    <meta name="description" content="Lumina Vault is a digital library where you can discover, save, and download eBooks, HD movies, and games.">
+    <meta name="keywords" content="Lumina Vault, eBooks, downloadable movies, indie games, digital library">
+    <style>
+        :root {
+            --bg-main: #020617;
+            --bg-card: #0f172a;
+            --bg-elevated: #1e293b;
+            --border: #1e293b;
+            --border-hover: #6366f1;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --brand: #6366f1;
+            --brand-hover: #4f46e5;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+        a { color: inherit; text-decoration: none; }
+        button, input, select, textarea { font-family: inherit; color: inherit; }
+        button { cursor: pointer; border: none; background: none; }
+        .hidden { display: none !important; }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(2, 6, 23, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+            flex-shrink: 0;
+            user-select: none;
+        }
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #6366f1, #9333ea);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+        }
+        .logo span { color: var(--brand); }
+
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-card);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .nav-tab {
+            padding: 7px 14px;
+            border-radius: 9px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .nav-tab:hover { color: #fff; }
+        .nav-tab.active {
+            background: var(--bg-elevated);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            max-width: 560px;
+            justify-content: flex-end;
+        }
+        .search-box {
+            position: relative;
+            width: 100%;
+            max-width: 190px;
+        }
+        .search-box svg {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        .search-box input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px 8px 34px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        .search-box input:focus { border-color: var(--brand); }
+
+        .btn-primary {
+            background: var(--brand);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-primary:hover { background: var(--brand-hover); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-donate {
+            background: linear-gradient(135deg, #ec4899, #f43f5e);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25);
+        }
+        .btn-donate:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            border: 1px solid #334155;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-secondary:hover { background: #334155; }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            transition: 0.2s;
+        }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+
+        .btn-icon {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 9px;
+            border-radius: 10px;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .btn-icon:hover { background: var(--bg-elevated); color: #fff; }
+        .badge-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--brand);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        main {
+            flex: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        .hero {
+            position: relative;
+            border-radius: 24px;
+            padding: 44px 36px;
+            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.28), transparent 55%),
+                        linear-gradient(135deg, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+            border: 1px solid var(--border);
+            margin-bottom: 40px;
+        }
+        .spotlight-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            margin-bottom: 14px;
+        }
+        .hero h1 {
+            font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            max-width: 620px;
+            line-height: 1.15;
+            margin-bottom: 12px;
+        }
+        .hero p {
+            color: #cbd5e1;
+            max-width: 560px;
+            font-size: 0.95rem;
+            margin-bottom: 22px;
+        }
+        .hero-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+
+        .section-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .section-top h2 { font-size: 1.5rem; font-weight: 700; }
+        .section-top p { font-size: 0.875rem; color: var(--text-muted); }
+
+        .genre-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .genre-pill {
+            padding: 7px 15px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            background: var(--bg-card);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .genre-pill:hover { color: #fff; border-color: #475569; }
+        .genre-pill.active {
+            background: var(--brand);
+            color: #fff;
+            border-color: var(--brand);
+            font-weight: 600;
+        }
+
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 22px;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-hover);
+        }
+        .card-thumb {
+            position: relative;
+            aspect-ratio: 16 / 10;
+            background: #1e293b;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .card-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .card-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid #334155;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .card-save {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(2, 6, 23, 0.82);
+            border: 1px solid #334155;
+            padding: 7px;
+            border-radius: 8px;
+            color: #fff;
+            display: flex;
+        }
+        .card-save:hover, .card-save.saved { background: var(--brand); border-color: var(--brand); }
+
+        .card-body {
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 3px; cursor: pointer; }
+        .card-title:hover { color: #818cf8; }
+        .card-creator { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; }
+        .card-desc {
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card-footer {
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .card-format { font-size: 0.72rem; color: var(--text-muted); }
+
+        .empty-box {
+            text-align: center;
+            padding: 56px 20px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+        }
+        .empty-box h3 { font-size: 1.1rem; margin-bottom: 6px; }
+        .empty-box p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px; }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid #334155;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .modal-head h3 { font-size: 1.1rem; font-weight: 700; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 5px; font-weight: 500; }
+        .form-control {
+            width: 100%;
+            background: var(--bg-main);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        .form-control:focus { border-color: var(--brand); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+        .divider-text {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin: 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .donate-amounts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .amt-btn {
+            background: var(--bg-main);
+            border: 1px solid #334155;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .amt-btn:hover, .amt-btn.selected {
+            border-color: #ec4899;
+            background: rgba(236, 72, 153, 0.15);
+            color: #f9a8d4;
+        }
+        .copy-box {
+            background: var(--bg-main);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .saved-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 24px 20px;
+            margin-top: 48px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .footer-links { display: flex; gap: 20px; align-items: center; }
+        .footer-links a:hover { color: #fff; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 60;
+            background: var(--bg-elevated);
+            border: 1px solid #475569;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs { display: none; }
+            .search-box { display: none; }
+            .mobile-tabs {
+                display: flex;
+                gap: 8px;
+                padding: 0 20px 12px;
+                overflow-x: auto;
+            }
+            .hero { padding: 28px 20px; }
+        }
+        @media (min-width: 769px) {
+            .mobile-tabs { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <!-- Tap/Click Logo 5 times to unlock Admin Mode -->
+            <a href="#" onclick="handleLogoTap(event)" class="logo">
+                <div class="logo-icon">
+                    <svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                </div>
+                <div>Lumina<span>Vault</span></div>
+            </a>
+
+            <nav class="nav-tabs">
+                <button onclick="setMediaType('all')" id="nav-all" class="nav-tab active">Discover</button>
+                <button onclick="setMediaType('book')" id="nav-book" class="nav-tab">Books</button>
+                <button onclick="setMediaType('movie')" id="nav-movie" class="nav-tab">Movies</button>
+                <button onclick="setMediaType('game')" id="nav-game" class="nav-tab">Games</button>
+            </nav>
+
+            <div class="nav-actions">
+                <div class="search-box">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="searchInput" oninput="renderCatalog()" placeholder="Search titles...">
+                </div>
+
+                <button onclick="openDonateModal()" class="btn-donate">
+                    ❤️ Donate
+                </button>
+
+                <!-- Admin-Only Upload Button (Hidden from Public Guests) -->
+                <button onclick="openUploadModal()" id="adminUploadBtn" class="btn-primary admin-only hidden">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Upload
+                </button>
+
+                <!-- Guest Sign In -->
+                <button onclick="openAuthModal()" id="guestAuthBtn" class="btn-secondary">Sign In</button>
+
+                <button onclick="openLibraryModal()" class="btn-icon" title="Saved Library">
+                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                    <span id="savedBadge" class="badge-count hidden">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="mobile-tabs">
+            <button onclick="setMediaType('all')" id="mnav-all" class="nav-tab active">Discover</button>
+            <button onclick="setMediaType('book')" id="mnav-book" class="nav-tab">Books</button>
+            <button onclick="setMediaType('movie')" id="mnav-movie" class="nav-tab">Movies</button>
+            <button onclick="setMediaType('game')" id="mnav-game" class="nav-tab">Games</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="spotlight-pill" id="cloudStatus">🟢 Cloud Vault Connected</div>
+            <h1>Your Digital Vault for Books, Cinema & Games.</h1>
+            <p>Browse eBooks in PDF & EPUB formats, downloadable movies, and indie games—or support the vault to help keep downloads free.</p>
+            <div class="hero-btns">
+                <button onclick="jumpToCategory('movie')" class="btn-primary">Explore Movies</button>
+                <button onclick="jumpToCategory('book')" class="btn-secondary">Browse eBooks</button>
+                <button onclick="jumpToCategory('game')" class="btn-secondary">Play & Download Games</button>
+                <button onclick="openDonateModal()" class="btn-donate">❤️ Support Lumina Vault</button>
+            </div>
+        </section>
+
+        <section id="catalogSection">
+            <div class="section-top">
+                <div>
+                    <h2 id="sectionHeading">Trending Now</h2>
+                    <p id="sectionSubheading">Showing all books, movies, and games in the vault</p>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <button onclick="openUploadModal()" class="btn-primary admin-only hidden" style="font-size:0.8rem;">+ Add New Item</button>
+                    <button onclick="lockAdminMode()" class="btn-secondary admin-only hidden" style="font-size:0.78rem;">🔒 Lock Admin</button>
+                </div>
+            </div>
+
+            <div class="genre-bar">
+                <button onclick="setGenre('All Genres')" class="genre-pill active">All Genres</button>
+                <button onclick="setGenre('Sci-Fi')" class="genre-pill">Sci-Fi</button>
+                <button onclick="setGenre('Thriller')" class="genre-pill">Thriller</button>
+                <button onclick="setGenre('Self-Help')" class="genre-pill">Self-Help</button>
+                <button onclick="setGenre('Drama')" class="genre-pill">Drama</button>
+                <button onclick="setGenre('Fantasy')" class="genre-pill">Fantasy</button>
+                <button onclick="setGenre('Tech & Design')" class="genre-pill">Tech & Design</button>
+            </div>
+
+            <div id="catalogGrid" class="catalog-grid"></div>
+
+            <div id="emptyState" class="empty-box hidden">
+                <h3 id="emptyTitle">No items in the vault yet</h3>
+                <p id="emptyDesc">Check back soon for new books, movies, and games.</p>
+                <button onclick="openUploadModal()" class="btn-primary admin-only hidden">+ Upload First Item</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <p>LuminaVault © 2026. Digital Library for Books, Movies & Games.</p>
+            <div class="footer-links">
+                <a href="#donate" onclick="openDonateModal(event)" style="color:#f472b6;font-weight:600;">❤️ Donate</a>
+                <a href="#terms" onclick="showInfoToast('Terms: Only upload files you own or have permission to share.', event)">Terms</a>
+                <a href="#dmca" onclick="showInfoToast('DMCA & Licensing: Copyrighted material will be removed upon notice.', event)">DMCA & Licensing</a>
+                <a href="#privacy" onclick="showInfoToast('Privacy: Saved bookmarks stay in your browser.', event)">Privacy</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- DONATE MODAL -->
+    <div id="donateModal" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width: 430px;">
+            <div class="modal-head">
+                <h3>❤️ Support Lumina Vault</h3>
+                <button onclick="closeDonateModal()" style="color:#94a3b8;font-size:1.2rem;">✕</button>
+            </div>
+            <p style="font-size:0.84rem;color:#cbd5e1;margin-bottom:14px;">
+                Enjoying free books, movies, and games? Your donation helps pay for storage and keeps Lumina Vault online!
+            </p>
+
+            <div class="donate-amounts">
+                <button type="button" onclick="selectAmount(this, '₦2,000 / $2')" class="amt-btn selected">₦2,000 / $2</button>
+                <button type="button" onclick="selectAmount(this, '₦5,000 / $5')" class="amt-btn">₦5,000 / $5</button>
+                <button type="button" onclick="selectAmount(this, '₦10,000 / $10')" class="amt-btn">₦10,000 / $10</button>
+            </div>
+
+            <button onclick="openDonationLink()" class="btn-donate" style="width:100%;justify-content:center;padding:11px;font-size:0.9rem;margin-bottom:14px;">
+                💳 Donate Online (<span id="selectedAmtLabel">₦2,000 / $2</span>)
+            </button>
+
+            <div class="divider-text">— OR DIRECT BANK TRANSFER —</div>
+
+            <div class="copy-box">
+                <div>
+                    <div style="font-size:0.72rem;color:#94a3b8;" id="bankNameLabel">OPay / PalmPay / Bank Name</div>
+                    <div style="font-size:0.95rem;font-weight:700;letter-spacing:0.03em;" id="bankAcctLabel">0123456789</div>
+                    <div style="font-size:0.75rem;color:#cbd5e1;" id="bankHolderLabel">Lumina Vault Creator</div>
+                </div>
+                <button onclick="copyBankAcct()" class="btn-secondary" style="font-size:0.78rem;">Copy</button>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" onclick="closeDonateModal()" class="btn-secondary" style="width:100%;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GUEST SIGN-IN MODAL -->
+    <div id="authModal" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width: 400px;">
+            <div class="modal-head">
+                <h3>Guest Sign In</h3>
+                <button onclick="closeAuthModal()" style="color:#94a3b8;font-size:1.2rem;">✕</button>
+            </div>
+            <p style="font-size:0.82rem;color:#94a3b8;margin-bottom:14px;">Enter your email and a password to unlock downloads and sync your Saved Library.</p>
+            <form onsubmit="handleGuestLogin(event)">
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" id="guestEmail" class="form-control" required placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Password (min 6 characters) *</label>
+                    <input type="password" id="guestPassword" class="form-control" required minlength="6" placeholder="••••••••">
+                </div>
+                <p id="authError" style="font-size:0.78rem;color:#f87171;margin-bottom:8px;" class="hidden"></p>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeAuthModal()" class="btn-secondary">Cancel</button>
+                    <button type="submit" id="authSubmitBtn" class="btn-primary">Continue</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN UPLOAD MODAL -->
+    <div id="uploadModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>Add to Lumina Vault (Admin)</h3>
+                <button onclick="closeUploadModal()" style="color:#94a3b8;font-size:1.2rem;">✕</button>
+            </div>
+            <form id="uploadForm" onsubmit="handleUpload(event)">
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" id="upTitle" class="form-control" required placeholder="e.g., Real Steel, Dune, Cyber Runner">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="upType" class="form-control">
+                            <option value="movie">Movie</option>
+                            <option value="game">Game</option>
+                            <option value="book">Book</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Genre *</label>
+                        <select id="upGenre" class="form-control">
+                            <option value="Sci-Fi">Sci-Fi</option>
+                            <option value="Thriller">Thriller</option>
+                            <option value="Self-Help">Self-Help</option>
+                            <option value="Drama">Drama</option>
+                            <option value="Fantasy">Fantasy</option>
+                            <option value="Tech & Design">Tech & Design</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Author / Studio *</label>
+                    <input type="text" id="upCreator" class="form-control" required placeholder="e.g., Shawn Levy / DreamWorks">
+                </div>
+                <div class="form-group">
+                    <label>Short Description</label>
+                    <textarea id="upDesc" rows="2" class="form-control" placeholder="What is this movie, game, or book about?"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Cover Image (Poster/Art from your device)</label>
+                    <input type="file" id="upCover" accept="image/*" style="font-size:0.78rem;color:#94a3b8;">
+                </div>
+                <div class="form-group">
+                    <label>Paste Download Link (Pixeldrain, MEGA, Google Drive, Telegram, etc.)</label>
+                    <input type="text" id="upLink" class="form-control" placeholder="Paste your movie or game download link here...">
+                </div>
+                <div class="divider-text">— OR UPLOAD SMALL FILE (UNDER 50 MB) —</div>
+                <div class="form-group">
+                    <input type="file" id="upFile" style="font-size:0.78rem;color:#94a3b8;">
+                </div>
+                <div class="form-group">
+                    <label>Format & Size Label (e.g., 1080p MP4 • 1.2 GB)</label>
+                    <input type="text" id="upFormat" class="form-control" placeholder="Optional — e.g., 1080p MP4 • 1.4 GB">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeUploadModal()" class="btn-secondary">Cancel</button>
+                    <button type="submit" id="publishBtn" class="btn-primary">Publish Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SAVED LIBRARY MODAL -->
+    <div id="libraryModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>Saved Library</h3>
+                <button onclick="closeLibraryModal()" style="color:#94a3b8;font-size:1.2rem;">✕</button>
+            </div>
+            <div id="savedList" style="max-height: 360px; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <!-- PREVIEW MODAL -->
+    <div id="previewModal" class="modal-backdrop hidden">
+        <div id="previewContent" class="modal-box"></div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        // ============================================================
+        // 👇 ADMIN SECRET & DONATION DETAILS
+        // ============================================================
+        const ADMIN_SECRET = "Lumina2026";
+        const DONATION_LINK = "https://paystack.com";
+        const BANK_NAME = "OPay / PalmPay / Bank Name";
+        const BANK_ACCOUNT = "0123456789";
+        const BANK_HOLDER = "Lumina Vault";
+        // ============================================================
+
+        const PROJECT_ID = "zckilptbrveyxgjvwetx";
+        const SUPABASE_URL = "https://" + PROJECT_ID + ".supabase.co";
+        const SUPABASE_KEY = "sb_publishable_FWS_cQK6w_fRk1v0L0liUA_WnIbTLAL";
+
+        function getSbHeaders(includeAdmin = false) {
+            const headers = {
+                "apikey": SUPABASE_KEY,
+                "Authorization": "Bearer " + SUPABASE_KEY
+            };
+            if (includeAdmin) {
+                headers["x-admin-secret"] = localStorage.getItem('lumina_admin_key') || "";
+            }
+            return headers;
+        }
+
+        // --- HIDDEN ADMIN MODE (URL ?admin=Lumina2026 OR 5 Logo Taps) ---
+        let isAdmin = localStorage.getItem('lumina_admin_key') === ADMIN_SECRET;
+        let logoTapCount = 0;
+        let logoTapTimer = null;
+
+        function checkAdminUrlParam() {
+            const params = new URLSearchParams(window.location.search);
+            const code = params.get('admin');
+            if (code === ADMIN_SECRET) {
+                localStorage.setItem('lumina_admin_key', ADMIN_SECRET);
+                isAdmin = true;
+                window.history.replaceState({}, document.title, window.location.pathname);
+                showInfoToast("🔓 Owner Admin Mode unlocked!");
+            }
+            applyAdminUI();
+        }
+
+        function applyAdminUI() {
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.classList.toggle('hidden', !isAdmin);
+            });
+            if (isAdmin) {
+                document.getElementById('cloudStatus').textContent = "👑 Owner Admin Mode Active";
+            } else {
+                document.getElementById('cloudStatus').textContent = "🟢 Cloud Vault Connected";
+            }
+        }
+
+        function handleLogoTap(e) {
+            e.preventDefault();
+            resetFilters();
+            if (isAdmin) return;
+            logoTapCount++;
+            clearTimeout(logoTapTimer);
+            logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2000);
+            if (logoTapCount >= 5) {
+                logoTapCount = 0;
+                const entered = prompt("Enter Owner Admin Key:");
+                if (entered === ADMIN_SECRET) {
+                    localStorage.setItem('lumina_admin_key', ADMIN_SECRET);
+                    isAdmin = true;
+                    applyAdminUI();
+                    showInfoToast("👑 Owner Admin Mode unlocked!");
+                } else if (entered !== null) {
+                    showInfoToast("Invalid admin key.");
+                }
+            }
+        }
+
+        function lockAdminMode() {
+            localStorage.removeItem('lumina_admin_key');
+            isAdmin = false;
+            applyAdminUI();
+            showInfoToast("🔒 Admin Mode locked.");
+        }
+
+        // --- DONATE CONTROLS ---
+        document.getElementById('bankNameLabel').textContent = BANK_NAME;
+        document.getElementById('bankAcctLabel').textContent = BANK_ACCOUNT;
+        document.getElementById('bankHolderLabel').textContent = BANK_HOLDER;
+
+        function openDonateModal(e) {
+            if (e) e.preventDefault();
+            document.getElementById('donateModal').classList.remove('hidden');
+        }
+        function closeDonateModal() {
+            document.getElementById('donateModal').classList.add('hidden');
+        }
+        function selectAmount(btn, label) {
+            document.querySelectorAll('.amt-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('selectedAmtLabel').textContent = label;
+        }
+        function openDonationLink() {
+            if (DONATION_LINK.includes("your-link")) {
+                showInfoToast("Paste your Paystack / Selar / BuyMeACoffee link in index.html first!");
+                return;
+            }
+            window.open(DONATION_LINK, "_blank");
+        }
+        function copyBankAcct() {
+            navigator.clipboard?.writeText(BANK_ACCOUNT);
+            showInfoToast(`Copied account number: ${BANK_ACCOUNT}`);
+        }
+
+        const makeCover = (label, bg) =>
+            `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://w3.org" width="800" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#e2e8f0" font-family="sans-serif" font-size="30" font-weight="700">${label}</text></svg>`)}`;
+
+        let catalog = [];
+        let savedIds = JSON.parse(localStorage.getItem('lumina_saved')) || [];
+        let currentType = 'all';
+        let currentGenre = 'All Genres';
+        let guestUser = JSON.parse(localStorage.getItem('lumina_guest_user')) || null;
+        let pendingDownloadId = null;
+
+        function updateGuestUI() {
+            const btn = document.getElementById('guestAuthBtn');
+            if (guestUser && guestUser.email) {
+                const shortName = guestUser.email.split('@')[0];
+                btn.textContent = `👤 ${shortName} (Sign Out)`;
+                btn.onclick = handleGuestLogout;
+            } else {
+                btn.textContent = 'Sign In';
+                btn.onclick = openAuthModal;
+            }
+        }
+
+        function openAuthModal() {
+            document.getElementById('authError').classList.add('hidden');
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+            pendingDownloadId = null;
+        }
+
+        async function handleGuestLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('guestEmail').value.trim();
+            const password = document.getElementById('guestPassword').value;
+            const errEl = document.getElementById('authError');
+            const btn = document.getElementById('authSubmitBtn');
+
+            errEl.classList.add('hidden');
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                errEl.textContent = "Please enter a valid email address.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Signing in...";
+
+            try {
+                let res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+                    method: "POST",
+                    headers: { ...getSbHeaders(false), "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (!res.ok) {
+                    const signUpRes = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+                        method: "POST",
+                        headers: { ...getSbHeaders(false), "Content-Type": "application/json" },
+                        body: JSON.stringify({ email, password })
+                    });
+                    const signUpData = await signUpRes.json();
+                    if (!signUpRes.ok && signUpData.msg && !signUpData.msg.toLowerCase().includes("already")) {
+                        throw new Error(signUpData.msg);
+                    }
+                }
+
+                guestUser = { email, signedInAt: Date.now() };
+                localStorage.setItem('lumina_guest_user', JSON.stringify(guestUser));
+                updateGuestUI();
+
+                const resumeId = pendingDownloadId;
+                document.getElementById('authModal').classList.add('hidden');
+                e.target.reset();
+                showInfoToast(`Welcome, ${email.split('@')[0]}!`);
+
+                if (resumeId !== null) {
+                    pendingDownloadId = null;
+                    executeDownload(resumeId);
+                }
+            } catch (err) {
+                errEl.textContent = err.message || "Could not sign in. Check your email & password.";
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Continue";
+            }
+        }
+
+        function handleGuestLogout() {
+            guestUser = null;
+            localStorage.removeItem('lumina_guest_user');
+            updateGuestUI();
+            showInfoToast('Signed out.');
+        }
+
+        // --- ADMIN UPLOAD & DELETE ---
+        function openUploadModal() {
+            if (!isAdmin) return;
+            document.getElementById('uploadModal').classList.remove('hidden');
+        }
+        function closeUploadModal() { document.getElementById('uploadModal').classList.add('hidden'); }
+
+        async function uploadToSupabaseBucket(path, file) {
+            const res = await fetch(`${SUPABASE_URL}/storage/v1/object/vault-files/${path}`, {
+                method: "POST",
+                headers: {
+                    ...getSbHeaders(true),
+                    "Content-Type": file.type || "application/octet-stream",
+                    "x-upsert": "true"
+                },
+                body: file
+            });
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(errText || `Storage upload failed (${res.status})`);
+            }
+            return `${SUPABASE_URL}/storage/v1/object/public/vault-files/${path}`;
+        }
+
+        async function handleUpload(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+
+            const btn = document.getElementById('publishBtn');
+            const title = document.getElementById('upTitle').value.trim();
+            const type = document.getElementById('upType').value;
+            const genre = document.getElementById('upGenre').value;
+            const creator = document.getElementById('upCreator').value.trim();
+            const description = document.getElementById('upDesc').value.trim() || 'Uploaded to Lumina Vault.';
+            const coverFile = document.getElementById('upCover').files[0];
+            const mediaFile = document.getElementById('upFile').files[0];
+            let externalLink = document.getElementById('upLink').value.trim();
+            const customFormat = document.getElementById('upFormat').value.trim();
+
+            if (externalLink && !/^https?:\/\//i.test(externalLink)) {
+                externalLink = "https://" + externalLink;
+            }
+
+            if (!mediaFile && !externalLink) {
+                alert('Please paste a Download Link OR pick a small file under 50 MB.');
+                return;
+            }
+            if (mediaFile && mediaFile.size > 50 * 1024 * 1024) {
+                alert('This file is over 50 MB! Upload it to Pixeldrain, MEGA, or Google Drive first and paste the link.');
+                return;
+            }
+
+            const sizeMB = mediaFile ? (mediaFile.size / (1024 * 1024)).toFixed(1) + ' MB' : 'Cloud Link';
+            const ext = mediaFile ? mediaFile.name.split('.').pop().toUpperCase() : type.toUpperCase();
+            const format = customFormat || `${ext} • ${sizeMB}`;
+            const fallbackCover = makeCover(`${genre.toUpperCase()} • ${ext}`, '#312e81');
+
+            btn.disabled = true;
+            btn.textContent = 'Publishing...';
+
+            try {
+                let cover_url = fallbackCover;
+                if (coverFile) {
+                    const cleanCover = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                    cover_url = await uploadToSupabaseBucket(`covers/${Date.now()}_${cleanCover}`, coverFile);
+                }
+
+                let file_url = externalLink;
+                let file_name = title;
+                if (mediaFile) {
+                    const cleanMedia = mediaFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                    file_url = await uploadToSupabaseBucket(`media/${Date.now()}_${cleanMedia}`, mediaFile);
+                    file_name = mediaFile.name;
+                }
+
+                const dbRes = await fetch(`${SUPABASE_URL}/rest/v1/vault_items`, {
+                    method: "POST",
+                    headers: {
+                        ...getSbHeaders(true),
+                        "Content-Type": "application/json",
+                        "Prefer": "return=minimal"
+                    },
+                    body: JSON.stringify({
+                        title, type, genre, creator,
+                        format, description, cover_url, file_url,
+                        file_name
+                    })
+                });
+
+                if (!dbRes.ok) {
+                    const dbErr = await dbRes.text();
+                    throw new Error(dbErr || `Database save failed (${dbRes.status})`);
+                }
+
+                e.target.reset();
+                closeUploadModal();
+                await loadCatalogFromCloud();
+                showInfoToast(`"${title}" is now live in the vault!`);
+            } catch (err) {
+                alert('Upload error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Publish Item';
+            }
+        }
+
+        async function deleteItem(id) {
+            if (!isAdmin) return;
+            if (!confirm("Remove this item from Lumina Vault?")) return;
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/vault_items?id=eq.${id}`, {
+                    method: "DELETE",
+                    headers: getSbHeaders(true)
+                });
+                if (!res.ok) throw new Error(await res.text());
+                closePreview();
+                await loadCatalogFromCloud();
+                showInfoToast("Item removed from vault.");
+            } catch (err) {
+                alert("Delete error: " + err.message);
+            }
+        }
+
+        async function loadCatalogFromCloud() {
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/vault_items?select=*&order=created_at.desc`, {
+                    headers: getSbHeaders(false)
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    catalog = Array.isArray(data) ? data : [];
+                }
+            } catch (err) {
+                console.warn("Cloud load note:", err);
+            }
+            renderCatalog();
+        }
+
+        function updateSavedBadge() {
+            const badge = document.getElementById('savedBadge');
+            badge.textContent = savedIds.length;
+            badge.classList.toggle('hidden', savedIds.length === 0);
+        }
+
+        function setMediaType(type) {
+            currentType = type;
+            document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('nav-' + type)?.classList.add('active');
+            document.getElementById('mnav-' + type)?.classList.add('active');
+
+            const titles = {
+                all: ['Trending Now', 'Showing all books, movies, and games in the vault'],
+                book: ['Digital Books', 'Downloadable eBooks in PDF & EPUB formats'],
+                movie: ['Cinema Vault', 'High-definition downloadable movies'],
+                game: ['Game Archive', 'Installers, ROMs, and indie game builds']
+            };
+            document.getElementById('sectionHeading').textContent = titles[type][0];
+            document.getElementById('sectionSubheading').textContent = titles[type][1];
+            renderCatalog();
+        }
+
+        function jumpToCategory(type) {
+            setMediaType(type);
+            document.getElementById('catalogSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function setGenre(genre) {
+            currentGenre = genre;
+            document.querySelectorAll('.genre-pill').forEach(pill => {
+                pill.classList.toggle('active', pill.textContent.trim() === genre);
+            });
+            renderCatalog();
+        }
+
+        function resetFilters(e) {
+            if (e) e.preventDefault();
+            document.getElementById('searchInput').value = '';
+            setGenre('All Genres');
+            setMediaType('all');
+        }
+
+        function renderCatalog() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const grid = document.getElementById('catalogGrid');
+            const empty = document.getElementById('emptyState');
+
+            const filtered = catalog.filter(item => {
+                const matchType = currentType === 'all' || item.type === currentType;
+                const matchGenre = currentGenre === 'All Genres' || item.genre === currentGenre;
+                const matchSearch = !query ||
+                    item.title.toLowerCase().includes(query) ||
+                    item.creator.toLowerCase().includes(query) ||
+                    item.genre.toLowerCase().includes(query);
+                return matchType && matchGenre && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                if (catalog.length === 0) {
+                    document.getElementById('emptyTitle').textContent = "Your vault is empty";
+                    document.getElementById('emptyDesc').textContent = isAdmin
+                        ? "Click '+ Add New Item' to publish your first movie, book, or game."
+                        : "Check back soon for new books, movies, and games.";
+                } else {
+                    document.getElementById('emptyTitle').textContent = "No matches found";
+                    document.getElementById('emptyDesc').textContent = "Try adjusting your search keywords or selecting a different genre filter.";
+                }
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            const typeLabels = { book: 'Book', movie: 'Movie', game: 'Game' };
+
+            grid.innerHTML = filtered.map(item => {
+                const isSaved = savedIds.includes(item.id);
+                return `
+                <article class="card">
+                    <div class="card-thumb" onclick="openPreview(${item.id})">
+                        <img src="${item.cover_url}" alt="${item.title}">
+                        <span class="card-badge">${typeLabels[item.type]} • ${item.genre}</span>
+                        <button onclick="event.stopPropagation(); toggleSave(${item.id})" class="card-save ${isSaved ? 'saved' : ''}" title="Save to Library">
+                            <svg width="15" height="15" fill="${isSaved ? '#fff' : 'none'}" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div onclick="openPreview(${item.id})">
+                            <h3 class="card-title">${item.title}</h3>
+                            <p class="card-creator">by ${item.creator}</p>
+                            <p class="card-desc">${item.description || ''}</p>
+                        </div>
+                        <div class="card-footer">
+                            <span class="card-format">${item.format}</span>
+                            <button onclick="downloadItem(${item.id})" class="btn-primary" style="padding: 6px 12px; font-size: 0.78rem;">
+                                ⬇ Download
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function toggleSave(id) {
+            savedIds = savedIds.includes(id) ? savedIds.filter(x => x !== id) : [...savedIds, id];
+            localStorage.setItem('lumina_saved', JSON.stringify(savedIds));
+            updateSavedBadge();
+            renderCatalog();
+            showInfoToast(savedIds.includes(id) ? 'Added to Saved Library' : 'Removed from Saved Library');
+        }
+
+        function downloadItem(id) {
+            if (!guestUser) {
+                pendingDownloadId = id;
+                closePreview();
+                closeLibraryModal();
+                openAuthModal();
+                return;
+            }
+            executeDownload(id);
+        }
+
+        function executeDownload(id) {
+            const item = catalog.find(x => x.id === id);
+            if (!item || !item.file_url) return;
+            window.open(item.file_url, '_blank');
+            showInfoToast(`Opening "${item.title}"...`);
+        }
+
+        function openLibraryModal() {
+            const list = document.getElementById('savedList');
+            const savedItems = catalog.filter(item => savedIds.includes(item.id));
+            list.innerHTML = savedItems.length === 0
+                ? `<p style="font-size:0.85rem;color:#94a3b8;text-align:center;padding:24px 0;">Your Saved Library is empty.</p>`
+                : savedItems.map(item => `
+                    <div class="saved-row">
+                        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                            <img src="${item.cover_url}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;">
+                            <div style="min-width:0;">
+                                <div style="font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.title}</div>
+                                <div style="font-size:0.75rem;color:#94a3b8;">${item.format}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-shrink:0;">
+                            <button onclick="downloadItem(${item.id})" class="btn-primary" style="padding:6px 10px;font-size:0.75rem;">Download</button>
+                            <button onclick="toggleSave(${item.id}); openLibraryModal();" class="btn-secondary" style="padding:6px 9px;font-size:0.75rem;">✕</button>
+                        </div>
+                    </div>`).join('');
+            document.getElementById('libraryModal').classList.remove('hidden');
+        }
+        function closeLibraryModal() { document.getElementById('libraryModal').classList.add('hidden'); }
+
+        function openPreview(id) {
+            const item = catalog.find(x => x.id === id);
+            if (!item) return;
+            const deleteBtnHtml = isAdmin
+                ? `<button onclick="deleteItem(${item.id})" class="btn-danger">🗑️ Delete</button>`
+                : '';
+
+            document.getElementById('previewContent').innerHTML = `
+                <div class="modal-head">
+                    <div>
+                        <div style="font-size:0.72rem;font-weight:700;color:#818cf8;text-transform:uppercase;">${item.type} • ${item.genre}</div>
+                        <h3 style="margin-top:2px;">${item.title}</h3>
+                        <p style="font-size:0.78rem;color:#94a3b8;">by ${item.creator}</p>
+                    </div>
+                    <button onclick="closePreview()" style="color:#94a3b8;font-size:1.2rem;">✕</button>
+                </div>
+                <img src="${item.cover_url}" style="width:100%;height:190px;object-fit:cover;border-radius:12px;border:1px solid #1e293b;margin-bottom:12px;">
+                <p style="font-size:0.85rem;color:#cbd5e1;margin-bottom:16px;">${item.description || ''}</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid #1e293b;">
+                    <span style="font-size:0.78rem;color:#94a3b8;">${item.format}</span>
+                    <div style="display:flex;gap:8px;">
+                        ${deleteBtnHtml}
+                        <button onclick="toggleSave(${item.id}); openPreview(${item.id});" class="btn-secondary">
+                            ${savedIds.includes(item.id) ? 'Saved ✓' : '+ Save'}
+                        </button>
+                        <button onclick="downloadItem(${item.id})" class="btn-primary">⬇ Download Now</button>
+                    </div>
+                </div>`;
+            document.getElementById('previewModal').classList.remove('hidden');
+        }
+        function closePreview() { document.getElementById('previewModal').classList.add('hidden'); }
+
+        function showInfoToast(msg, e) {
+            if (e) e.preventDefault();
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        checkAdminUrlParam();
+        updateGuestUI();
+        updateSavedBadge();
+        loadCatalogFromCloud();
+    </script>
+</body>
+</html>
