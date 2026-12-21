@@ -502,9 +502,10 @@
             fetchedBatch = [];
 
             try {
-                if (cat === 'book') {
-                    const url = `https://gutendex.com{encodeURIComponent(q || 'adventure')}`;
-                    const res = await fetch(url);
+              if (cat === 'book') {
+                  const url = "https://gutendex.com" + encodeURIComponent(q || "adventure");
+                  const res = await fetch(url);
+
                     const data = await res.json();
                     fetchedBatch = (data.results || []).slice(0, 20).map(b => {
                         const dl = b.formats['application/epub+zip'] || b.formats['application/pdf'] || `https://gutenberg.org{b.id}`;
