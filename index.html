@@ -251,6 +251,8 @@
                 </div>
                 <div style="display:flex;gap:8px;">
                     <button onclick="openUploadModal()" class="btn-primary admin-only hidden">⚡ Auto-Import / Add</button>
+                    <button onclick="openActivityModal()" class="btn-secondary admin-only hidden">📊 Activity (<span id="eventBadge">0</span>)</button>
+
                     <button onclick="lockAdminMode()" class="btn-secondary admin-only hidden">🔒 Lock</button>
                 </div>
             </div>
@@ -354,6 +356,20 @@
 
     <div id="libraryModal" class="modal-backdrop hidden"><div class="modal-box"><div class="modal-head"><h3>Saved Library</h3><button onclick="closeModal('libraryModal')">✕</button></div><div id="savedList"></div></div></div>
     <div id="previewModal" class="modal-backdrop hidden"><div id="previewContent" class="modal-box"></div></div>
+    <div id="activityModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>📊 Downloads & Donation Alerts</h3>
+                <button onclick="closeModal('activityModal')">✕</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span style="font-size:0.78rem;color:#94a3b8;">Recent downloads & OPay donation clicks</span>
+                <button onclick="loadActivityEvents()" class="btn-secondary" style="padding:4px 10px;font-size:0.74rem;">🔄 Refresh</button>
+            </div>
+            <div id="activityList" style="max-height:320px;overflow-y:auto;"></div>
+        </div>
+    </div>
+
     <div id="toast" class="toast hidden"></div>
     <script>
         const ADMIN_SECRET = "Lumina2026";
@@ -707,12 +723,16 @@
             b.textContent = savedIds.length; b.classList.toggle('hidden', !savedIds.length);
             renderCatalog();
         }
-
         function downloadItem(id) {
             if (!guestUser) { pendingDownloadId = id; closeModal('previewModal'); openAuthModal(); return; }
             const item = catalog.find(x => x.id === id);
-            if (item && item.file_url) window.open(item.file_url, '_blank');
+            if (item && item.file_url) {
+                logVaultEvent("download", item.title);
+                window.open(item.file_url, '_blank');
+            }
         }
+
+        
 
         function openLibraryModal() {
             const items = catalog.filter(i => savedIds.includes(i.id));
@@ -739,8 +759,77 @@
             document.getElementById('previewModal').classList.remove('hidden');
         }
 
-        function copyBankAcct() { navigator.clipboard?.writeText(BANK_ACCOUNT); toast("OPay number copied!"); }
-        function openDonationLink() { window.open(DONATION_LINK, "_blank"); }
+        const TELEGRAM_BOT_TOKEN = ""; // Optional: paste @BotFather token for phone pings
+        const TELEGRAM_CHAT_ID = "";   // Optional: paste your Telegram chat ID
+
+        async function logVaultEvent(eventType, itemTitle = "") {
+            const email = guestUser ? guestUser.email : "Guest";
+            try {
+                await fetch(`${SUPABASE_URL}/rest/v1/vault_events`, {
+                    method: "POST",
+                    headers: { ...sbHeaders(false), "Content-Type": "application/json", "Prefer": "return=minimal" },
+                    body: JSON.stringify({ event_type: eventType, item_title: itemTitle, user_email: email })
+                });
+                if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
+                    const icon = eventType === "download" ? "⬇️" : "💰";
+                    const text = `${icon} Lumina Vault Alert\nAction: ${eventType}\nItem: ${itemTitle || "OPay Support"}\nUser: ${email}`;
+                    const tgUrl = "https://" + "api.telegram.org" + "/bot" + TELEGRAM_BOT_TOKEN + "/sendMessage";
+                    fetch(tgUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text })
+                    });
+                }
+                if (isAdmin) loadActivityEvents();
+            } catch (e) { /* silent */ }
+        }
+
+        async function loadActivityEvents() {
+            if (!isAdmin) return;
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/vault_events?select=*&order=created_at.desc&limit=40`, {
+                    headers: sbHeaders(true)
+                });
+                if (!res.ok) return;
+                const events = await res.json();
+                const badge = document.getElementById('eventBadge');
+                if (badge) badge.textContent = events.length;
+                const list = document.getElementById('activityList');
+                if (!list) return;
+                list.innerHTML = !events.length
+                    ? `<p style="text-align:center;color:#94a3b8;padding:20px;">No downloads or donation clicks logged yet.</p>`
+                    : events.map(ev => {
+                        const isDonation = ev.event_type.includes("donate");
+                        const icon = isDonation ? "💰" : "⬇️";
+                        const label = isDonation ? "OPay / Donation Click" : `Downloaded: ${ev.item_title || "Item"}`;
+                        const when = new Date(ev.created_at).toLocaleString();
+                        return `<div class="fetch-row">
+                            <div style="min-width:0;">
+                                <div style="font-size:0.82rem;font-weight:700;">${icon} ${label}</div>
+                                <div style="font-size:0.72rem;color:#94a3b8;">${ev.user_email || "Guest"} • ${when}</div>
+                            </div>
+                        </div>`;
+                    }).join('');
+            } catch (e) { /* silent */ }
+        }
+
+        function openActivityModal() {
+            if (!isAdmin) return;
+            document.getElementById('activityModal').classList.remove('hidden');
+            loadActivityEvents();
+        }
+
+        function copyBankAcct() {
+            navigator.clipboard?.writeText(BANK_ACCOUNT);
+            logVaultEvent("donate_opay_copy", "OPay 9039654557");
+            toast("OPay number copied! Thank you for supporting Lumina Vault ❤️");
+        }
+
+        function openDonationLink() {
+            logVaultEvent("donate_online_click", "Online Donation");
+            window.open(DONATION_LINK, "_blank");
+        }
+
         function showInfoToast(m, e) { if (e) e.preventDefault(); toast(m); }
         function toast(m) {
             const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden');
@@ -751,6 +840,8 @@
         document.getElementById('bankAcctLabel').textContent = BANK_ACCOUNT;
         document.getElementById('bankHolderLabel').textContent = BANK_HOLDER;
         checkAdmin(); updateGuestUI(); loadCatalog();
+        if (isAdmin) loadActivityEvents();
+
     </script>
 </body>
 </html>
