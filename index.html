@@ -502,13 +502,12 @@
             fetchedBatch = [];
 
             try {
-              if (cat === 'book') {
-                  const url = "https://gutendex.com" + encodeURIComponent(q || "adventure");
-                  const res = await fetch(url);
-
+                if (cat === 'book') {
+                    const url = "https://" + "gutendex.com" + encodeURIComponent(q || 'adventure');
+                    const res = await fetch(url);
                     const data = await res.json();
                     fetchedBatch = (data.results || []).slice(0, 20).map(b => {
-                        const dl = b.formats['application/epub+zip'] || b.formats['application/pdf'] || `https://gutenberg.org{b.id}`;
+                        const dl = b.formats['application/epub+zip'] || b.formats['application/pdf'] || ("https://" + "www.gutenberg.org/ebooks/" + b.id);
                         return {
                             title: b.title.slice(0, 80),
                             type: 'book',
@@ -522,10 +521,9 @@
                         };
                     });
                 } else if (cat === 'movie') {
-                    const queryStr = q ? "(" + q + ") AND mediatype:movies" : "collection:feature_films AND mediatype:movies";
-                    const url = "https://archive.org" + encodeURIComponent(queryStr) + "&fl[]=identifier,title,creator,description&rows=20&page=1&output=json";
+                    const queryStr = q ? `(${q}) AND mediatype:movies` : `collection:feature_films AND mediatype:movies`;
+                    const url = "https://" + "archive.org/advancedsearch.php?q=" + encodeURIComponent(queryStr) + "&fl[]=identifier,title,creator,description&rows=20&page=1&output=json";
                     const res = await fetch(url);
-
                     const data = await res.json();
                     fetchedBatch = ((data.response && data.response.docs) || []).map(m => ({
                         title: (m.title || m.identifier).slice(0, 80),
@@ -534,9 +532,12 @@
                         creator: Array.isArray(m.creator) ? m.creator[0] : (m.creator || 'Internet Archive'),
                         format: 'MP4 • Stream & Download',
                         description: (Array.isArray(m.description) ? m.description[0] : (m.description || 'Public domain film hosted on Internet Archive.')).replace(/<[^>]*>/g, '').slice(0, 180),
-                        cover_url: `https://archive.org{m.identifier}`,
-                        file_url: `https://archive.org{m.identifier}`,
+                        cover_url: "https://" + "archive.org/services/img/" + m.identifier,
+                        file_url: "https://" + "archive.org/details/" + m.identifier,
                         file_name: `${m.identifier}.mp4`
+                    }));
+                }
+
                     }));
                 } else if (cat === 'game') {
                     const proxy = `https://allorigins.win{encodeURIComponent('https://freetogame.com')}`;
