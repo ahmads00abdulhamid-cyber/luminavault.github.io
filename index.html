@@ -424,6 +424,28 @@
             document.getElementById('uploadForm').classList.toggle('hidden', tab !== 'manual');
         }
 
+        const BUILTIN_MOVIES = [
+            { title: "Night of the Living Dead (1968)", type: "movie", genre: "Thriller", creator: "George A. Romero", format: "1080p MP4 • Free", description: "Strangers barricade themselves inside a rural farmhouse to survive a sudden wave of the undead.", cover_url: "https://" + "archive.org/services/img/night_of_the_living_dead", file_url: "https://" + "archive.org/details/night_of_the_living_dead", file_name: "Night_of_the_Living_Dead.mp4" },
+            { title: "Sintel (Open Fantasy Film)", type: "movie", genre: "Fantasy", creator: "Blender Foundation", format: "1080p MP4 • Free", description: "A lone warrior named Sintel travels across a dangerous fantasy world searching for a baby dragon.", cover_url: "https://" + "archive.org/services/img/Sintel", file_url: "https://" + "archive.org/details/Sintel", file_name: "Sintel.mp4" },
+            { title: "Tears of Steel (Sci-Fi)", type: "movie", genre: "Sci-Fi", creator: "Ian Hubert / Blender", format: "1080p MP4 • Free", description: "In a futuristic Amsterdam, warriors and scientists make a desperate stand against destructive robots.", cover_url: "https://" + "archive.org/services/img/Tears-of-Steel", file_url: "https://" + "archive.org/details/Tears-of-Steel", file_name: "Tears_of_Steel.mp4" },
+            { title: "The General (1926 Action)", type: "movie", genre: "Action", creator: "Buster Keaton", format: "1080p MP4 • Free", description: "A railroad engineer single-handedly pursues spies who hijacked his locomotive and his fiancée.", cover_url: "https://" + "archive.org/services/img/The_General_1926", file_url: "https://" + "archive.org/details/The_General_1926", file_name: "The_General.mp4" },
+            { title: "Plan 9 from Outer Space", type: "movie", genre: "Sci-Fi", creator: "Ed Wood", format: "720p MP4 • Free", description: "Extraterrestrials resurrect Earth's dead to stop humanity from building a doomsday weapon.", cover_url: "https://" + "archive.org/services/img/Plan_9_from_Outer_Space_1959", file_url: "https://" + "archive.org/details/Plan_9_from_Outer_Space_1959", file_name: "Plan_9.mp4" },
+            { title: "House on Haunted Hill (1959)", type: "movie", genre: "Thriller", creator: "William Castle", format: "720p MP4 • Free", description: "An eccentric millionaire offers $10,000 to anyone who survives a night locked inside a haunted mansion.", cover_url: "https://" + "archive.org/services/img/house_on_haunted_hill_ipod", file_url: "https://" + "archive.org/details/house_on_haunted_hill_ipod", file_name: "House_on_Haunted_Hill.mp4" },
+            { title: "Charade (1963 Mystery Thriller)", type: "movie", genre: "Thriller", creator: "Stanley Donen", format: "1080p MP4 • Free", description: "Pursued through Paris by men after a hidden fortune, a woman discovers her late husband lived a secret life.", cover_url: "https://" + "archive.org/services/img/Charade1963", file_url: "https://" + "archive.org/details/Charade1963", file_name: "Charade_1963.mp4" },
+            { title: "His Girl Friday (1940 Comedy)", type: "movie", genre: "Comedy", creator: "Howard Hawks", format: "720p MP4 • Free", description: "A fast-talking newspaper editor uses every trick in the book to keep his star reporter from remarrying.", cover_url: "https://" + "archive.org/services/img/his_girl_friday", file_url: "https://" + "archive.org/details/his_girl_friday", file_name: "His_Girl_Friday.mp4" }
+        ];
+
+        const BUILTIN_GAMES = [
+            { title: "0 A.D. Empires Ascendant", type: "game", genre: "Strategy", creator: "Wildfire Games", format: "PC / Mac / Linux • Free", description: "Open-source historical real-time strategy game of ancient warfare and economy building.", cover_url: "https://" + "upload.wikimedia.org/wikipedia/commons/thumb/9/9e/0_A.D._Alpha_23_screenshot_1.jpg/640px-0_A.D._Alpha_23_screenshot_1.jpg", file_url: "https://" + "play0ad.com", file_name: "0AD_Setup" },
+            { title: "Mindustry", type: "game", genre: "Sci-Fi", creator: "Anuke", format: "PC & Android • Free", description: "Factory-building tower defense and real-time strategy game with cross-platform multiplayer.", cover_url: "https://" + "upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Mindustry_v7_screenshot.png/640px-Mindustry_v7_screenshot.png", file_url: "https://" + "anuke.itch.io/mindustry", file_name: "Mindustry" },
+            { title: "Shattered Pixel Dungeon", type: "game", genre: "Fantasy", creator: "00-Evan", format: "Android & PC • Free", description: "Traditional roguelike dungeon crawler with randomized levels, hundreds of items, and hero classes.", cover_url: "https://" + "upload.wikimedia.org/wikipedia/commons/thumb/4/49/Shattered_Pixel_Dungeon_screenshot.png/640px-Shattered_Pixel_Dungeon_screenshot.png", file_url: "https://" + "shatteredpixel.com", file_name: "Shattered_Pixel_Dungeon" },
+            { title: "SuperTuxKart", type: "game", genre: "Racing", creator: "STK Team", format: "PC & Android • Free", description: "Fast-paced 3D open-source arcade kart racer with story mode, battle arenas, and multiplayer.", cover_url: "https://" + "upload.wikimedia.org/wikipedia/commons/thumb/0/07/SuperTuxKart_1.4_screenshot.jpg/640px-SuperTuxKart_1.4_screenshot.jpg", file_url: "https://" + "supertuxkart.net/Download", file_name: "SuperTuxKart" },
+            { title: "Xonotic Arena FPS", type: "game", genre: "Action", creator: "Team Xonotic", format: "PC / Mac / Linux • Free", description: "Fast-paced competitive arena first-person shooter with futuristic weapons and vehicles.", cover_url: "https://" + "upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Xonotic_0.8.2_-_Running_Man_CTF.jpg/640px-Xonotic_0.8.2_-_Running_Man_CTF.jpg", file_url: "https://" + "xonotic.org/download/", file_name: "Xonotic" },
+            { title: "The Battle for Wesnoth", type: "game", genre: "Fantasy", creator: "Wesnoth Team", format: "PC & Mobile • Free", description: "Turn-based tactical strategy game set in a rich high-fantasy world with dozens of campaigns.", cover_url: "https://" + "upload.wikimedia.org/wikipedia/commons/thumb/8/87/Wesnoth-1.14-screenshot.jpg/640px-Wesnoth-1.14-screenshot.jpg", file_url: "https://" + "www.wesnoth.org/", file_name: "Wesnoth" },
+            { title: "Veloren Voxel RPG", type: "game", genre: "Adventure", creator: "Veloren Devs", format: "PC / Mac / Linux • Free", description: "Open-world multiplayer voxel action RPG inspired by Cube World and Breath of the Wild.", cover_url: "https://" + "upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Veloren_screenshot.png/640px-Veloren_screenshot.png", file_url: "https://" + "veloren.net/download/", file_name: "Veloren" },
+            { title: "OpenTTD Transport Tycoon", type: "game", genre: "Simulation", creator: "OpenTTD Team", format: "PC & Android • Free", description: "Build massive rail, road, air, and sea transport empires in this classic tycoon simulation.", cover_url: "https://" + "upload.wikimedia.org/wikipedia/commons/thumb/9/91/OpenTTD_1.10.0.png/640px-OpenTTD_1.10.0.png", file_url: "https://" + "www.openttd.org/downloads/openttd-releases/latest", file_name: "OpenTTD" }
+        ];
+
         async function fetchFromWebSources() {
             const cat = document.getElementById('autoCategory').value;
             const q = document.getElementById('autoQuery').value.trim();
@@ -434,80 +456,63 @@
 
             try {
                 if (cat === 'book') {
-                    const url = "https://" + "gutendex.com" + "/books/?search=" + encodeURIComponent(q || 'adventure');
-                    const res = await fetch(url);
+                    const term = encodeURIComponent(q || 'adventure');
+                    const api = "https://" + "openlibrary.org" + "/search.json?q=" + term + "&limit=20";
+                    const res = await fetch(api);
+                    if (!res.ok) throw new Error("OpenLibrary returned " + res.status);
                     const data = await res.json();
-                    fetchedBatch = (data.results || []).slice(0, 20).map(b => {
-                        const dl = b.formats['application/epub+zip'] || b.formats['application/pdf'] || ("https://" + "www.gutenberg.org" + "/ebooks/" + b.id);
+                    fetchedBatch = (data.docs || []).map(b => {
+                        const cover = b.cover_i
+                            ? ("https://" + "covers.openlibrary.org" + "/b/id/" + b.cover_i + "-M.jpg")
+                            : makeCover((b.title || "Book").slice(0, 18), '#312e81');
+                        const link = b.ia && b.ia[0]
+                            ? ("https://" + "archive.org" + "/details/" + b.ia[0])
+                            : ("https://" + "openlibrary.org" + (b.key || ""));
                         return {
-                            title: b.title.slice(0, 80),
+                            title: (b.title || "Untitled").slice(0, 80),
                             type: 'book',
-                            genre: (b.subjects && b.subjects[0] ? b.subjects[0].split('--')[0].trim().slice(0, 22) : 'Classic'),
-                            creator: (b.authors && b.authors[0] ? b.authors[0].name : 'Public Domain'),
-                            format: 'EPUB / PDF • Free',
-                            description: `Open-access edition from Project Gutenberg (${b.download_count || 0} downloads).`,
-                            cover_url: b.formats['image/jpeg'] || makeCover(b.title.slice(0, 18), '#312e81'),
-                            file_url: dl,
-                            file_name: `${b.title.slice(0, 30)}.epub`
+                            genre: (b.subject && b.subject[0] ? b.subject[0].slice(0, 22) : 'Literature'),
+                            creator: (b.author_name && b.author_name[0] ? b.author_name[0] : 'Open Library'),
+                            format: 'eBook / PDF • Free',
+                            description: `Published ${b.first_publish_year || 'Classic'} • Available via Open Library & Internet Archive.`,
+                            cover_url: cover,
+                            file_url: link,
+                            file_name: `${(b.title || "book").slice(0, 30)}.pdf`
                         };
                     });
                 } else if (cat === 'movie') {
-                    const queryStr = q ? `(${q}) AND mediatype:movies` : `collection:feature_films AND mediatype:movies`;
-                    const url = "https://" + "archive.org" + "/advancedsearch.php?q=" + encodeURIComponent(queryStr) + "&fl[]=identifier,title,creator,description&rows=20&page=1&output=json";
-                    const res = await fetch(url);
-                    const data = await res.json();
-                    fetchedBatch = ((data.response && data.response.docs) || []).map(m => ({
-                        title: (m.title || m.identifier).slice(0, 80),
-                        type: 'movie',
-                        genre: 'Cinema',
-                        creator: Array.isArray(m.creator) ? m.creator[0] : (m.creator || 'Internet Archive'),
-                        format: 'MP4 • Stream & Download',
-                        description: (Array.isArray(m.description) ? m.description[0] : (m.description || 'Public domain film.')).replace(/<[^>]*>/g, '').slice(0, 180),
-                        cover_url: "https://" + "archive.org" + "/services/img/" + m.identifier,
-                        file_url: "https://" + "archive.org" + "/details/" + m.identifier,
-                        file_name: `${m.identifier}.mp4`
-                    }));
+                    fetchedBatch = q
+                        ? BUILTIN_MOVIES.filter(m => m.title.toLowerCase().includes(q.toLowerCase()) || m.genre.toLowerCase().includes(q.toLowerCase()))
+                        : [...BUILTIN_MOVIES];
+                    if (!fetchedBatch.length) fetchedBatch = [...BUILTIN_MOVIES];
                 } else if (cat === 'game') {
-                    const target = "https://" + "freetogame.com" + "/api/games";
-                    const proxy = "https://" + "api.allorigins.win" + "/raw?url=" + encodeURIComponent(target);
-                    const res = await fetch(proxy);
-                    let games = await res.json();
-                    if (q) games = games.filter(g => g.title.toLowerCase().includes(q.toLowerCase()) || g.genre.toLowerCase().includes(q.toLowerCase()));
-                    fetchedBatch = games.slice(0, 20).map(g => ({
-                        title: g.title,
-                        type: 'game',
-                        genre: g.genre || 'Action',
-                        creator: g.publisher || g.developer || 'Indie Studio',
-                        format: `${g.platform || 'PC'} • Free`,
-                        description: g.short_description || 'Free-to-play downloadable game.',
-                        cover_url: g.thumbnail,
-                        file_url: g.game_url,
-                        file_name: g.title
-                    }));
+                    fetchedBatch = q
+                        ? BUILTIN_GAMES.filter(g => g.title.toLowerCase().includes(q.toLowerCase()) || g.genre.toLowerCase().includes(q.toLowerCase()))
+                        : [...BUILTIN_GAMES];
+                    if (!fetchedBatch.length) fetchedBatch = [...BUILTIN_GAMES];
                 }
 
                 document.getElementById('fetchedCount').textContent = fetchedBatch.length;
                 document.getElementById('importAllBtn').classList.toggle('hidden', fetchedBatch.length === 0);
 
-                list.innerHTML = fetchedBatch.length === 0
-                    ? `<p style="font-size:0.82rem;color:#94a3b8;text-align:center;padding:16px;">No items found. Try another keyword!</p>`
-                    : fetchedBatch.map((item, idx) => `
-                        <div class="fetch-row">
-                            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                                <img src="${item.cover_url}" style="width:42px;height:42px;border-radius:7px;object-fit:cover;">
-                                <div style="min-width:0;">
-                                    <div style="font-size:0.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.title}</div>
-                                    <div style="font-size:0.72rem;color:#94a3b8;">${item.creator} • ${item.genre}</div>
-                                </div>
+                list.innerHTML = fetchedBatch.map((item, idx) => `
+                    <div class="fetch-row">
+                        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                            <img src="${item.cover_url}" style="width:42px;height:42px;border-radius:7px;object-fit:cover;">
+                            <div style="min-width:0;">
+                                <div style="font-size:0.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.title}</div>
+                                <div style="font-size:0.72rem;color:#94a3b8;">${item.creator} • ${item.genre}</div>
                             </div>
-                            <button type="button" onclick="importSingleFetched(${idx}, this)" class="btn-primary" style="padding:5px 10px;font-size:0.74rem;">+ Add</button>
-                        </div>`).join('');
+                        </div>
+                        <button type="button" onclick="importSingleFetched(${idx}, this)" class="btn-primary" style="padding:5px 10px;font-size:0.74rem;">+ Add</button>
+                    </div>`).join('');
             } catch (err) {
                 alert("Fetch note: " + err.message);
             } finally {
                 btn.disabled = false; btn.textContent = "Search & Pull";
             }
         }
+
 
         async function importSingleFetched(idx, btn) {
             const item = fetchedBatch[idx];
