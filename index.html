@@ -473,9 +473,9 @@
             try {
                 if (cat === 'book') {
                     const term = encodeURIComponent(q || 'adventure');
-                    const api = "https://" + "apunkagames.net" + "/search.json?q=" + term + "&limit=30";
+                    const api = "https://" + "openlibrary.org" + "/search.json?q=" + term + "&limit=30";
                     const res = await fetch(api);
-                    if (!res.ok) throw new Error("ApunkaGames returned " + res.status);
+                    if (!res.ok) throw new Error("OpenLibrary returned " + res.status);
                     const data = await res.json();
                     fetchedBatch = (data.docs || []).map(b => {
                         const cover = b.cover_i
@@ -488,7 +488,7 @@
                             title: (b.title || "Untitled").slice(0, 80),
                             type: 'book',
                             genre: (b.subject && b.subject[0] ? b.subject[0].slice(0, 22) : 'Literature'),
-                            creator: (b.author_name && b.author_name[0] ? b.author_name[0] : 'Apunka Games'),
+                            creator: (b.author_name && b.author_name[0] ? b.author_name[0] : 'Open Library'),
                             format: 'eBook / PDF • Free',
                             description: `Published ${b.first_publish_year || 'Classic'} • Available via Open Library & Internet Archive.`,
                             cover_url: cover,
