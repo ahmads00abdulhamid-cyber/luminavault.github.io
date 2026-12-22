@@ -504,7 +504,8 @@
 
             try {
                 if (cat === 'book') {
-                    const url = "https://" + "gutendex.com" + encodeURIComponent(q || 'adventure');
+                    const url = "https://" + "gutendex.com" + "/books/?search=" + encodeURIComponent(q || 'adventure');
+
                     const res = await fetch(url);
                     const data = await res.json();
                     fetchedBatch = (data.results || []).slice(0, 20).map(b => {
