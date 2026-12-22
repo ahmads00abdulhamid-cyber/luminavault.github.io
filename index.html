@@ -508,8 +508,12 @@
                     if (!fetchedBatch.length) fetchedBatch = [...BUILTIN_GAMES];
                 }
 
-                document.getElementById('fetchedCount').textContent = fetchedBatch.length;
-                document.getElementById('importAllBtn').classList.toggle('hidden', fetchedBatch.length === 0);
+                const impBtn = document.getElementById('importAllBtn');
+                if (impBtn) {
+                    impBtn.textContent = `Import All (${fetchedBatch.length})`;
+                    impBtn.classList.toggle('hidden', fetchedBatch.length === 0);
+                }
+
 
                 list.innerHTML = fetchedBatch.map((item, idx) => `
                     <div class="fetch-row">
@@ -567,8 +571,10 @@
                 alert("Bulk import error: " + e.message);
             } finally {
                 btn.disabled = false;
+                btn.textContent = `Import All (${fetchedBatch.length})`;
             }
         }
+
 
         const makeCover = (label, bg) =>
             `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://w3.org" width="800" height="500"><rect width="800" height="500" fill="${bg}"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="28" font-weight="700">${label}</text></svg>`)}`;
