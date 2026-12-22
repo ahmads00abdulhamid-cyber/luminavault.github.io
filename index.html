@@ -473,22 +473,22 @@
             try {
                 if (cat === 'book') {
                     const term = encodeURIComponent(q || 'adventure');
-                    const api = "https://" + "openlibrary.org" + "/search.json?q=" + term + "&limit=20";
+                    const api = "https://" + "apunkagames.net" + "/search.json?q=" + term + "&limit=30";
                     const res = await fetch(api);
-                    if (!res.ok) throw new Error("OpenLibrary returned " + res.status);
+                    if (!res.ok) throw new Error("ApunkaGames returned " + res.status);
                     const data = await res.json();
                     fetchedBatch = (data.docs || []).map(b => {
                         const cover = b.cover_i
-                            ? ("https://" + "covers.openlibrary.org" + "/b/id/" + b.cover_i + "-M.jpg")
+                            ? ("https://" + "covers.apunkagames.net" + "/b/id/" + b.cover_i + "-M.jpg")
                             : makeCover((b.title || "Book").slice(0, 18), '#312e81');
                         const link = b.ia && b.ia[0]
                             ? ("https://" + "archive.org" + "/details/" + b.ia[0])
-                            : ("https://" + "openlibrary.org" + (b.key || ""));
+                            : ("https://" + "apunkagames.net" + (b.key || ""));
                         return {
                             title: (b.title || "Untitled").slice(0, 80),
                             type: 'book',
                             genre: (b.subject && b.subject[0] ? b.subject[0].slice(0, 22) : 'Literature'),
-                            creator: (b.author_name && b.author_name[0] ? b.author_name[0] : 'Open Library'),
+                            creator: (b.author_name && b.author_name[0] ? b.author_name[0] : 'Apunka Games'),
                             format: 'eBook / PDF • Free',
                             description: `Published ${b.first_publish_year || 'Classic'} • Available via Open Library & Internet Archive.`,
                             cover_url: cover,
